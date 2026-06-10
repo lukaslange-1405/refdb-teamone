@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+
+  will-change: opacity;
+}
+
+.slide.active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  transform: scale(1);
+  transition: transform 7s ease;
+}
+
+.slide.active img {
+  transform: scale(1.06);
+}
+
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  z-index: 2; 
+  transition: opacity 1.4s ease-in-out;
+}
+
+.slide.active .content {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.2s;
+}
+
+.content {
+  position: absolute;
+  bottom: 100px;
+  left: 60px;
+  z-index: 5;
+  color: #fff;
+  max-width: 700px;
+
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.title {
+  font-size: 64px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 18px 32px;
+  font-size: 18px;
+
+  background: rgb(0,156,130);
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+
+  transition: all 0.25s ease; 
+}
+
+.btn:hover {
+  background: rgb(0,140,117); 
+  transform: translateY(-3px); 
+
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.btn::after {
+  content: " ➜";
+  transition: transform 0.2s ease;
+}
+
+.btn:hover::after {
+  transform: translateX(4px);
+}
+
+.location-box {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 6;
+
+  padding: 14px 22px;
+  border-radius: 8px;
+
+  background: rgb(204, 204, 204);
+  color: #222;
+
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 70px;
+  height: 70px;
+
+  border-radius: 50%;
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+
+  font-size: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  z-index: 10;            
+  opacity: 1 !important;   
+  visibility: visible !important;
+
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.nav-btn:hover {
+  background: rgba(0,0,0,0.5);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.nav-btn svg {
+  width: 28px;
+  height: 28px;
+
+  stroke: white;
+  stroke-width: 2.5;
+  fill: none;
+
+  transition: transform 0.2s ease;
+}
+
+#prev {
+  left: 30px;
+}
+
+#next {
+  right: 30px;
+}
+
+.dots {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 999px;
+  transition: all 0.3s ease;
+}
+
+.dot.active {
+  width: 26px;
+  background: #fff;
+}
+
+@media (max-width: 768px) {
+
+  .title {
+    font-size: 32px;
+  }
+
+  .content {
+    left: 20px;
+    bottom: 70px;
+  }
+
+  .nav-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  #prev {
+    left: 12px;
+  }
+
+  #next {
+    right: 12px;
+  }
+
+  .location-box {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="hero" id="hero"></div>
+
+<button id="prev" class="nav-btn" aria-label="Zurück">
+  <svg viewBox="0 0 24 24">
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+</button>
+
+<button id="next" class="nav-btn" aria-label="Weiter">
+  <svg viewBox="0 0 24 24">
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+</button>
+
+<div class="dots" id="dots"></div>
+
+<script>
+const hero = document.getElementById("hero");
+const dotsContainer = document.getElementById("dots");
+
+const lang = navigator.language.startsWith("de") ? "de" : "en";
+let slides = [];
+let index = 0;
+let auto;
+
+fetch("data.xml")
+.then(res => res.text())
+.then(str => new DOMParser().parseFromString(str,"text/xml"))
+.then(xml => {
+
+  const entries = [...xml.getElementsByTagName("url")];
+
+  const grouped = {};
+
+  entries.forEach(e => {
+    const title = e.getElementsByTagName("title")[0]?.textContent;
+    const img = e.getElementsByTagName("img")[0]?.textContent;
+    const link = e.getElementsByTagName("loc")[0]?.textContent;
+    const langNode = e.getElementsByTagName("lang")[0]?.textContent;
+    const country = e.getElementsByTagName("country")[0]?.textContent;
+
+    if(!title || !img) return;
+
+    const key = img + country;
+
+    if(!grouped[key]) grouped[key] = {};
+    grouped[key][langNode] = { title, img, link, country };
+  });
+
+  const final = Object.values(grouped).map(g => g[lang] || g["en"]);
+
+  final.forEach((item, i) => {
+
+    const slide = document.createElement("div");
+    slide.className = "slide";
+
+    
+      slide.innerHTML = `
+  <img src="${item.img}" alt="${item.title}">
+
+  <div class="location-box">
+    ${item.country}
+  </div>
+
+  <div class="content">
+    <div class="title">
+      ${preventOrphans(item.title)}
+    </div>
+
+    <a class="btn" 
+       href="${item.link}" 
+       target="_blank"
+       onclick="trackClick('${item.title.replace(/'/g, "")}', '${item.country}')">
+
+      ${lang === "de" ? "Details ansehen" : "View Details"}
+
+    </a>
+
+  </div>
+`;
+``
+
+    hero.appendChild(slide);
+    slides.push(slide);
+
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    dot.onclick = () => go(i);
+    dotsContainer.appendChild(dot);
+  });
+
+  show(0);
+  startAuto();
+});
+
+function show(i) {
+  slides.forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".dot").forEach(d => d.classList.remove("active"));
+
+  slides[i].classList.add("active");
+  document.querySelectorAll(".dot")[i].classList.add("active");
+
+  index = i;
+}
+
+function go(i) {
+  show(i);
+  restartAuto();
+}
+
+function next() {
+  show((index+1) % slides.length);
+}
+
+function prev() {
+  show((index-1+slides.length) % slides.length);
+}
+
+document.getElementById("next").onclick = next;
+document.getElementById("prev").onclick = prev;
+
+function startAuto() {
+  auto = setInterval(next, 6000);
+}
+
+function restartAuto() {
+  clearInterval(auto);
+  startAuto();
+}
+
+function preventOrphans(text) {
+  const shortWords = ["der", "die", "das", "mit", "und", "in", "auf", "für", "von", "am", "im"];
+
+  let words = text.split(" ");
+
+  for (let i = 0; i < words.length - 1; i++) {
+    if (shortWords.includes(words[i].toLowerCase())) {
+      words[i] = words[i] + "&nbsp;" + words[i + 1];
+      words.splice(i + 1, 1);
+    }
+  }
+
+  if (words.length >= 2) {
+    const lastTwo = words.slice(-2).join("&nbsp;");
+    words.splice(-2, 2, lastTwo);
+  }
+
+  return words.join(" ");
+}
+
+function trackClick(title) {
+  fetch("/_api/contextinfo", {
+    method: "POST",
+    headers: {
+      "Accept": "application/json;odata=verbose"
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    const digest = data.d.GetContextWebInformation.FormDigestValue;
+
+    return fetch("/_api/web/lists/getbytitle('RefDB_teamOne')/items", {
+      method: "POST",
+      headers: {
+        "Accept": "application/json;odata=verbose",
+        "Content-Type": "application/json;odata=verbose",
+        "X-RequestDigest": digest
+      },
+      body: JSON.stringify({
+        __metadata: { type: "SP.Data.RefDB_teamOneListItem" },
+        Ref_x0020_Name: title,
+        Timestamp: new Date()
+      })
+    });
+  })
+  .then(() => console.log("✅ Tracking gespeichert"))
+  .catch(err => console.error("❌ Fehler:", err));
+}
+
+</script>
+
+</body>
+</html>

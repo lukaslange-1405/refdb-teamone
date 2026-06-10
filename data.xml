@@ -1,0 +1,75 @@
+<references>
+
+  <!-- Referenz 1 – UK -->
+  <url>
+    <loc>https://references.ads.wilo.de/de/reference/b34fb8fc-081a-4fd9-9a2f-82c85f4445b7.de_DE</loc>
+    <country>UK</country>
+    <lang>de</lang>
+    <img>pictures/uk.JPG</img>
+
+    <title>Modernisierung der Wasserinfrastruktur mit gesteigerter Betriebssicherheit</title>
+  </url>
+
+  <url>
+    <loc>https://example.com/uk/en</loc>
+    <country>UK</country>
+    <lang>en</lang>
+    <img>pictures/uk.JPG</img>
+    <title>Modernisation of the water infrastructure with increased operational reliability</title>
+  </url>
+
+
+  <!-- Referenz 2 – Argentinien -->
+  <url>
+    <loc>https://example.com/ar/de</loc>
+    <country>Argentina</country>
+    <lang>de</lang>
+    <img>pictures/argentina.JPG</img>
+    <title>Nachhaltige Wasserversorgung in der Lebensmittelproduktion</title>
+  </url>
+
+  <url>
+    <loc>https://example.com/ar/en</loc>
+    <country>Argentina</country>
+    <lang>en</lang>
+    <img>pictures/argentina.JPG</img>
+    <title>Sustainable water supply in the food industry</title>
+  </url>
+
+
+  <!-- Referenz 3 – Türkei -->
+  <url>
+    <loc>https://example.com/tr/de</loc>
+    <country>Turkey</country>
+    <lang>de</lang>
+    <img>pictures/turkey.JPG</img>
+    <title>Maximale Zuverlässigkeit für den Klinikbetrieb</title>
+  </url>
+
+  <url>
+    <loc>https://example.com/tr/en</loc>
+    <country>Turkey</country>
+    <lang>en</lang>
+    <img>pictures/turkey.JPG</img>
+    <title>Maximum reliability for hospital operations</title>
+  </url>
+
+
+  <!-- Referenz 4 – China -->
+  <url>
+    <loc>https://example.com/cn/de</loc>
+    <country>China</country>
+    <lang>de</lang>
+    <img>pictures/china.JPG</img>
+    <title>Containerlösung für die Kühlung von Data Center</title>
+  </url>
+
+  <url>
+    <loc>https://example.com/cn/en</loc>
+    <country>China</country>
+    <lang>en</lang>
+    <img>pictures/china.JPG</img>
+    <title>Container-based cooling solution for data centers</title>
+  </url>
+
+</references>
